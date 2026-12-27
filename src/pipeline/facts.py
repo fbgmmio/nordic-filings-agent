@@ -11,7 +11,8 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-# Our name for each figure, and the tag it has in the data file.
+# Our name for each figure, and the tag it normally has in the data file.
+# A company that uses another tag has it listed in sources.py.
 METRICS = {
     "revenue": "ifrs-full:Revenue",
     "operating_profit": "ifrs-full:ProfitLossFromOperatingActivities",
@@ -106,13 +107,16 @@ def _covers(metric: str, period: str, year_end: date) -> bool:
     return start is not None and (end - start).days + 1 in (365, 366)
 
 
-def extract_figures(report: dict, year_end: date) -> list[Figure]:
+def extract_figures(
+    report: dict, year_end: date, other_tags: dict[str, str] | None = None
+) -> list[Figure]:
     """Return every metric for the report's own year and the year before.
 
     A figure that is not in the file is returned as missing, with a reason.
+    other_tags holds the tags this company uses instead of the normal ones.
     """
     figures = []
-    for metric, tag in METRICS.items():
+    for metric, tag in (METRICS | (other_tags or {})).items():
         tagged = [f for f in report["facts"].values() if f["dimensions"]["concept"] == tag]
         totals = [f for f in tagged if set(f["dimensions"]) <= STANDARD_DIMENSIONS]
 

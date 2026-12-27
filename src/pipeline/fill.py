@@ -25,7 +25,7 @@ def fill(filings: list[Filing], folder: Path, database: Path) -> None:
         for filing in filings:
             report = load_report(folder / filing.file_name)
             check_company(report, filing)
-            figures = extract_figures(report, filing.period_end)
+            figures = extract_figures(report, filing.period_end, filing.company.other_tags)
             save_filing(connection, filing, figures)
 
             origin = "downloaded" if filing.file_name in downloaded else "saved copy"

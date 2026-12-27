@@ -122,3 +122,14 @@ def test_every_missing_figure_has_a_reason():
     figures = read()
     assert len(figures) == 14
     assert all(f.value is None and f.missing_reason for f in figures.values())
+
+
+def test_company_with_another_tag_uses_only_that_tag():
+    other = "ifrs-full:RevenueFromContractsWithCustomers"
+    normal, special = fact("revenue", "100000000"), fact("revenue", "200000000")
+    special["dimensions"]["concept"] = other
+    report = {"facts": {"a": normal, "b": special}}
+    default = extract_figures(report, YEAR_END)[0]
+    changed = extract_figures(report, YEAR_END, {"revenue": other})[0]
+    assert (default.value, default.original_tag) == (100_000_000, METRICS["revenue"])
+    assert (changed.value, changed.original_tag) == (200_000_000, other)
