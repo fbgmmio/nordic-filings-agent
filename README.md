@@ -2,9 +2,19 @@
 
 An AI agent that answers questions about Finnish listed companies' annual reports and names its source, plus a benchmark that measures how often it is right. It compares two setups: a model reading report text, and a model using tools to look up prepared figures.
 
-**Status:** early work in progress. There is no working code and there are no results yet.
+**Status:** early work in progress. The data pipeline works for one company, KONE, for 2024 and 2025. Its figures have not yet been checked by hand against the published reports. The agent and the benchmark are not built, and there are no results yet.
 
 Report data comes from [filings.xbrl.org](https://filings.xbrl.org), a public index of European companies' digital annual reports.
+
+## Run the data pipeline
+
+You need [uv](https://docs.astral.sh/uv/). From the project folder:
+
+```
+uv run python -m pipeline.fill    # download the reports if needed and fill the database
+uv run python -m pipeline.show    # print the figures by company and year
+uv run pytest                     # run the tests
+```
 
 ## Limitations
 
