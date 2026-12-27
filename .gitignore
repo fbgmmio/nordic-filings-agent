@@ -1,0 +1,11 @@
+# Secrets
+.env
+
+# Downloaded reports and the database built from them
+data/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
