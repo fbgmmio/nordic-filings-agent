@@ -2,7 +2,7 @@
 
 An AI agent that answers questions about Finnish listed companies' annual reports and names its source, plus a benchmark that measures how often it is right. It compares two setups: a model reading report text, and a model using tools to look up prepared figures.
 
-**Status:** early work in progress. The data pipeline works for KONE, Kesko and Neste, for 2024 and 2025. All 42 figures (seven per company and year, each from that year's own report) were checked by hand against the published reports, and all match. The hand-checked values are in `benchmark/hand_checked.csv`, separate from the database. An MCP server offers the figures to AI models through four read-only tools. An agent answers questions with those tools. It has been tried on a few questions with Claude Haiku 5.5. That is too few to measure accuracy: the benchmark is not built, and there are no benchmark results yet.
+**Status:** early work in progress. The data pipeline works for KONE, Kesko and Neste, for 2024 and 2025. All 42 figures (seven per company and year, each from that year's own report) were checked by hand against the published reports, and all match. The hand-checked values are in `benchmark/hand_checked.csv`, separate from the database. An MCP server offers the figures to AI models through four read-only tools. An agent answers questions with those tools. It has been tried on a few questions with Claude Haiku 5.5. That is too few to measure accuracy: 50 draft benchmark questions are in `benchmark/questions.jsonl`, but they have not been run, and there are no benchmark results yet.
 
 Report data comes from [filings.xbrl.org](https://filings.xbrl.org), a public index of European companies' digital annual reports.
 
