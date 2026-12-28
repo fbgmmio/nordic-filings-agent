@@ -2,7 +2,7 @@
 
 An AI agent that answers questions about Finnish listed companies' annual reports and names its source, plus a benchmark that measures how often it is right. It compares two setups: a model reading report text, and a model using tools to look up prepared figures.
 
-**Status:** early work in progress. The data pipeline works for KONE, Kesko and Neste, for 2024 and 2025. All 42 figures (seven per company and year, each from that year's own report) were checked by hand against the published reports, and all match. The hand-checked values are in `benchmark/hand_checked.csv`, separate from the database. The agent and the benchmark are not built, and there are no results yet.
+**Status:** early work in progress. The data pipeline works for KONE, Kesko and Neste, for 2024 and 2025. All 42 figures (seven per company and year, each from that year's own report) were checked by hand against the published reports, and all match. The hand-checked values are in `benchmark/hand_checked.csv`, separate from the database. An MCP server offers the figures to AI models through four read-only tools. The agent and the benchmark are not built, and there are no results yet.
 
 Report data comes from [filings.xbrl.org](https://filings.xbrl.org), a public index of European companies' digital annual reports.
 
@@ -16,6 +16,21 @@ uv run python -m pipeline.show    # print the figures by company and year
 uv run python -m pipeline.check   # compare hand-checked values with the database
 uv run pytest                     # run the tests
 ```
+
+## Use the MCP server
+
+MCP is a standard way to give AI models tools. After filling the database, start Claude Code in the project folder and approve the `nordic-filings` server, which is set up in `.mcp.json`. Then ask a question in plain language.
+
+| Tool | What it does |
+|---|---|
+| `list_companies` | Lists the companies, years and metrics available |
+| `find_report` | Finds a company's report for one year, with its link |
+| `get_figure` | Returns one figure with its unit, year and source |
+| `compare_years` | Compares two years, with the change calculated in code |
+
+- A missing figure returns "not found" with a reason, never an estimate.
+- `get_figure` uses the year's own report. `compare_years` takes both years from the newest report that contains them, so the two can differ when a figure was restated. Both point this out.
+- `compare_years` returns "not found" if no single report contains both years, such as 2023 and 2025.
 
 ## Limitations
 
