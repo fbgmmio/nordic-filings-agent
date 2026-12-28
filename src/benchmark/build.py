@@ -53,7 +53,7 @@ CALCULATIONS = [
     ("fi", "ratio", ["Kesko"], ["total_equity", "total_assets"], [2024], "Kuinka monta prosenttia Keskon oma pääoma yhteensä oli taseen loppusummasta vuoden 2024 lopussa?"),
     ("en", "highest", ["KONE", "Kesko"], ["operating_profit"], [2025], "Which had the higher operating profit in 2025, KONE or Kesko, and how much was it?"),
     ("fi", "highest", ["Kesko", "Neste"], ["total_assets"], [2025], "Kummalla oli suurempi taseen loppusumma vuoden 2025 lopussa, Keskolla vai Nesteellä, ja kuinka suuri se oli?"),
-    ("en", "difference", ["Kesko", "KONE"], ["revenue"], [2025], "How many euros higher was Kesko's net sales than KONE's sales in 2025?"),
+    ("en", "difference", ["Kesko", "KONE"], ["revenue"], [2025], "How many euros higher were Kesko's net sales than KONE's sales in 2025?"),
     ("fi", "highest", ["KONE", "Kesko", "Neste"], ["profit"], [2025], "Millä yhtiöllä oli suurin tilikauden voitto vuonna 2025: KONEella, Keskolla vai Nesteellä? Kuinka suuri se oli?"),
 ]
 
