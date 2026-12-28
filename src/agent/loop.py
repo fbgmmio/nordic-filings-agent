@@ -12,7 +12,7 @@ like a correct answer to a question that has none.
 
 import json
 import time
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from decimal import Decimal
 
@@ -25,6 +25,16 @@ from agent.settings import API_VERSION, INSTRUCTIONS, PRICES_CHECKED_ON, Setting
 from agent.spending import LimitReached, Spending
 
 
+@dataclass(frozen=True)
+class ReportText:
+    """What the setup without tools gets: pages from reports, and their links."""
+
+    text: str
+    urls: frozenset[str]
+    instructions: str
+    description: dict  # saved with the result in place of the text itself
+
+
 class Stopped(Exception):
     def __init__(self, reason: str, detail: str):
         super().__init__(detail)
@@ -33,24 +43,33 @@ class Stopped(Exception):
 
 
 async def ask(
-    question: str, model, tools: Client, settings: Settings, spending: Spending, show=None
+    question: str,
+    model,
+    source: Client | ReportText,
+    settings: Settings,
+    spending: Spending,
+    show=None,
 ) -> dict:
-    """Answer one question. Returns the result with everything needed to compare runs."""
+    """Answer one question. Returns the result with everything needed to compare runs.
+
+    The source is either the tools or the text of report pages, never both.
+    """
+    uses_text = isinstance(source, ReportText)
     started = time.perf_counter()
     spending.start_question()
-    definitions = [
-        {"name": tool.name, "description": tool.description, "input_schema": tool.input_schema}
-        for tool in (await tools.list_tools()).tools
-    ]
+    definitions = [] if uses_text else await _describe_tools(source)
+    instructions = source.instructions if uses_text else INSTRUCTIONS
     result = {
         "question": question,
+        "setup": "text" if uses_text else "tools",
         "status": None,
         "answer": None,
         "stopped": None,
         "date": datetime.now(UTC).isoformat(timespec="seconds"),
         "model": settings.model,
         "fake_model": model.is_fake,
-        "instructions": INSTRUCTIONS,
+        "instructions": instructions,
+        "report_text": source.description if uses_text else None,
         "tools": definitions,
         "answer_format": ANSWER_FORMAT,
         "settings": {**asdict(settings), "api_version": API_VERSION},
@@ -64,7 +83,9 @@ async def ask(
             show(step)
 
     try:
-        answer = await _loop(question, model, tools, definitions, settings, spending, record)
+        answer = await _loop(
+            question, model, source, instructions, definitions, settings, spending, record
+        )
         result["status"] = answer.status
         result["answer"] = answer.model_dump()
     except Stopped as stop:
@@ -83,23 +104,36 @@ async def ask(
     return result
 
 
-async def _loop(question, model, tools, definitions, settings, spending, record) -> Answer:
+async def _describe_tools(tools: Client) -> list[dict]:
+    return [
+        {"name": tool.name, "description": tool.description, "input_schema": tool.input_schema}
+        for tool in (await tools.list_tools()).tools
+    ]
+
+
+async def _loop(
+    question, model, source, instructions, definitions, settings, spending, record
+) -> Answer:
     messages = [{"role": "user", "content": question}]
-    urls: set[str] = set()  # every report link the tools have returned
+    urls: set[str] = set()  # every report link the model has been given
+    if isinstance(source, ReportText):
+        messages[0]["content"] = f"{source.text}\n\nQuestion: {question}"
+        urls.update(source.urls)
     failed: set[str] = set()  # tools whose latest call failed
 
     for call_number in range(1, settings.max_model_calls + 1):
         request = {
             "model": settings.model,
             "max_tokens": settings.max_output_tokens,
-            "system": INSTRUCTIONS,
-            "tools": definitions,
+            "system": instructions,
             "output_config": {
                 "effort": settings.effort,
                 "format": {"type": "json_schema", "schema": ANSWER_FORMAT},
             },
             "messages": messages,
         }
+        if definitions:
+            request["tools"] = definitions
         reply = await _call_model(request, model, settings, spending, record)
         reason = reply["stop_reason"]
         if reason == "end_turn":
@@ -114,7 +148,7 @@ async def _loop(question, model, tools, definitions, settings, spending, record)
         # The reply goes back unchanged: the API requires that of thinking blocks.
         messages.append({"role": "assistant", "content": reply["content"]})
         results = [
-            await _run_tool(block, tools, urls, failed, record)
+            await _run_tool(block, source, urls, failed, record)
             for block in reply["content"]
             if block["type"] == "tool_use"
         ]

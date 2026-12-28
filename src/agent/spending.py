@@ -27,11 +27,11 @@ class Spending:
     def highest_cost(self, request: dict) -> Decimal:
         """What a request could cost at most, estimated on the high side.
 
-        A token is usually three or four characters, so counting one for every
-        two bytes is too many on purpose. Output is counted at its full limit.
+        A token is at least one byte, so counting one for every byte is too many
+        on purpose. Output is counted at its full limit.
         """
         size = len(json.dumps(request, ensure_ascii=False).encode())
-        return self.settings.price.cost(size // 2 + HIDDEN_TOKENS, request["max_tokens"])
+        return self.settings.price.cost(size + HIDDEN_TOKENS, request["max_tokens"])
 
     def check(self, request: dict) -> None:
         cost = self.highest_cost(request)

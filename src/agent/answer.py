@@ -28,7 +28,7 @@ class Answer(BaseModel):
 ANSWER_FORMAT = Answer.model_json_schema()
 
 
-def problem_with(answer: Answer, urls_from_tools: set[str]) -> str | None:
+def problem_with(answer: Answer, known_urls: set[str]) -> str | None:
     """Say what makes an answer contradict itself or its sources, if anything does."""
     if not answer.explanation.strip():
         return "the explanation is empty"
@@ -40,6 +40,6 @@ def problem_with(answer: Answer, urls_from_tools: set[str]) -> str | None:
         return "it has a value without a unit, or a unit without a value"
     if not answer.source:
         return "it names no source"
-    if any(source.url not in urls_from_tools for source in answer.source):
-        return "it names a source that no tool returned"
+    if any(source.url not in known_urls for source in answer.source):
+        return "it names a source that it was not given"
     return None

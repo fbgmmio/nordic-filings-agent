@@ -55,10 +55,15 @@ class Settings:
         return PRICES[self.model]
 
 
-INSTRUCTIONS = """\
+# There are two setups. The rules differ only in where the figures come from, and
+# the way to fill in the answer is the same, so that the comparison is fair.
+_TASK = """\
 You answer questions about figures in the annual reports of Finnish listed companies.
 Questions can be in Finnish or English.
 
+"""
+
+_TOOL_RULES = """\
 Rules:
 - Take every figure from the tools. Never use a figure from memory and never estimate one.
 - If a tool returns not_found for something the question needs, answer not_found. Do not
@@ -67,21 +72,50 @@ Rules:
 - If the question needs a calculation that no tool does, look up each figure and calculate.
 - Do not give investment advice.
 
+"""
+
+_TEXT_RULES = """\
+You are given pages from the annual reports. They are your only source.
+
+Rules:
+- Take every figure from the pages. Never use a figure from memory and never estimate one.
+- If the pages do not have something the question needs, answer not_found. Do not
+  replace it with a similar metric, another year or another company.
+- If the question needs a calculation, find each figure and calculate.
+- Do not give investment advice.
+
+The metrics have these names:
+{metrics}
+
+"""
+
+_ANSWER = """\
 How to fill in the answer:
-- status: "answered", or "not_found" if the tools do not have what the question needs.
-- company: the companies the answer is about, named as the tools name them. If the
+- status: "answered", or "not_found" if {the_source} do not have what the question needs.
+- company: the companies the answer is about, named as {the_source} name them. If the
   question asks which company, give only that company.
-- metric: the tool's name for the metric, for example revenue. For a change between years
+- metric: the given name of the metric, for example revenue. For a change between years
   add _change or _change_percent, for example revenue_change_percent. For one metric
-  divided by another use _to_, for example operating_profit_to_revenue. If the tools do
-  not have the metric, use the name in the question.
+  divided by another use _to_, for example operating_profit_to_revenue. If the
+  metric has no given name, use the name in the question.
 - year: every fiscal year the answer is about.
 - value: the number only. Give money as the full amount, so 12.5 million is 12500000.
-  Give a percentage as 8.5, not 0.085. Do not round a value from a tool. Give calculated
-  percentages with two decimals. Use null for not_found.
+  Give a percentage as 8.5, not 0.085. Do not round a value you were given. Give
+  calculated percentages with two decimals. Give a decrease as a negative number. Use null for
+  not_found.
 - unit: "EUR", "EUR per share", "percent" or "percentage points". Use null for not_found.
-- source: every report the answer uses, with the name and url exactly as the tools gave
-  them. Leave it empty for not_found.
+- source: every report the answer uses, with its name and url exactly as given. Leave it
+  empty for not_found.
 - explanation: one short sentence in the language of the question. For not_found, give
   the reason.
 """
+
+INSTRUCTIONS = _TASK + _TOOL_RULES + _ANSWER.format(the_source="the tools")
+
+
+def text_instructions(metrics: dict[str, str]) -> str:
+    """Instructions for the setup without tools. The tools give the metric names
+    in their descriptions, so this setup has to be given the same names."""
+    names = "\n".join(f"- {name}: {meaning}" for name, meaning in metrics.items())
+    rules = _TEXT_RULES.format(metrics=names)
+    return _TASK + rules + _ANSWER.format(the_source="the pages")

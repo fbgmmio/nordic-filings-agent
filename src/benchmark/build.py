@@ -12,6 +12,7 @@ from pathlib import Path
 
 HAND_CHECKED = Path("benchmark/hand_checked.csv")
 QUESTIONS = Path("benchmark/questions.jsonl")
+PRACTICE = Path("benchmark/practice.jsonl")
 
 # (language, company, metric, year, question)
 LOOKUPS = [
@@ -76,6 +77,20 @@ TRAPS = [
     ("en", "year", "Kesko", "revenue", "2018 to 2025", "By what percentage did Kesko's net sales grow from 2018 to 2025?"),
 ]
 
+# Used to try things out. They are not in the benchmark, because the
+# instructions were changed after seeing some of the answers.
+PRACTICE_LOOKUPS = [
+    ("en", "KONE", "revenue", 2024, "What was KONE's revenue in 2024?"),
+    ("fi", "Neste", "profit", 2024, "Mikä oli Nesteen tilikauden tulos vuonna 2024?"),
+]
+PRACTICE_CALCULATIONS = [
+    ("en", "change_percent", ["Kesko"], ["operating_profit"], [2024, 2025], "By what percentage did Kesko's operating profit grow from 2024 to 2025?"),
+    ("en", "ratio", ["KONE"], ["operating_profit", "revenue"], [2024], "What was KONE's operating profit as a percentage of revenue in 2024?"),
+]
+PRACTICE_TRAPS = [
+    ("en", "year", "Kesko", "revenue", "2019", "What was Kesko's revenue in 2019?"),
+]
+
 
 def read_figures(path: Path = HAND_CHECKED) -> dict[tuple[str, str, int], Decimal]:
     """Hand-checked figures in full euros, or euros per share."""
@@ -112,7 +127,9 @@ def number(value: Decimal) -> int | float:
     return int(value) if value == value.to_integral_value() else float(value)
 
 
-def build(figures: dict) -> list[dict]:
+def build(
+    figures: dict, lookups=LOOKUPS, calculations=CALCULATIONS, traps=TRAPS
+) -> list[dict]:
     questions = []
 
     def add(type_: str, position: int, language: str, kind: str, question: str, expected: dict):
@@ -127,7 +144,7 @@ def build(figures: dict) -> list[dict]:
             }
         )
 
-    for i, (language, company, metric, year, question) in enumerate(LOOKUPS, 1):
+    for i, (language, company, metric, year, question) in enumerate(lookups, 1):
         expected = {
             "status": "answered",
             "company": [company],
@@ -138,7 +155,7 @@ def build(figures: dict) -> list[dict]:
         }
         add("lookup", i, language, "one_figure", question, expected)
 
-    for i, (language, kind, companies, metrics, years, question) in enumerate(CALCULATIONS, 1):
+    for i, (language, kind, companies, metrics, years, question) in enumerate(calculations, 1):
         answer_companies, value, unit = calculate(kind, companies, metrics, years, figures)
         expected = {
             "status": "answered",
@@ -150,7 +167,7 @@ def build(figures: dict) -> list[dict]:
         }
         add("calculation", i, language, kind, question, expected)
 
-    for i, (language, kind, company, metric, period, question) in enumerate(TRAPS, 1):
+    for i, (language, kind, company, metric, period, question) in enumerate(traps, 1):
         expected = {
             "status": "not_found",
             "company": [company],
@@ -161,11 +178,16 @@ def build(figures: dict) -> list[dict]:
     return questions
 
 
+def build_practice(figures: dict) -> list[dict]:
+    return build(figures, PRACTICE_LOOKUPS, PRACTICE_CALCULATIONS, PRACTICE_TRAPS)
+
+
 def main() -> None:
-    questions = build(read_figures())
-    lines = [json.dumps(question, ensure_ascii=False) for question in questions]
-    QUESTIONS.write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"{len(questions)} questions written to {QUESTIONS.as_posix()}")
+    figures = read_figures()
+    for path, questions in ((QUESTIONS, build(figures)), (PRACTICE, build_practice(figures))):
+        lines = [json.dumps(question, ensure_ascii=False) for question in questions]
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        print(f"{len(questions)} questions written to {path.as_posix()}")
 
 
 if __name__ == "__main__":

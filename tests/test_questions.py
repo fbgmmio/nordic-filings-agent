@@ -13,16 +13,6 @@ from server import lookup
 QUESTIONS = [
     json.loads(line) for line in build.QUESTIONS.read_text(encoding="utf-8").splitlines()
 ]
-# Used to try out the agent before the benchmark, so not allowed in it.
-TRIED_BEFORE = {
-    "What was KONE's revenue in 2024?",
-    "Mikä oli Nesteen tilikauden tulos vuonna 2024?",
-    "By what percentage did Kesko's operating profit grow from 2024 to 2025?",
-    "What was KONE's operating profit as a percentage of revenue in 2024?",
-    "What was Kesko's revenue in 2019?",
-}
-
-
 def of_type(name: str) -> list[dict]:
     return [question for question in QUESTIONS if question["type"] == name]
 
@@ -45,10 +35,12 @@ def test_number_of_questions():
     assert Counter(q["language"] for q in QUESTIONS) == {"en": 25, "fi": 25}
 
 
-def test_no_question_twice_or_tried_before():
+def test_no_question_twice_or_in_the_practice_set():
     texts = {q["question"] for q in QUESTIONS}
     assert len(texts) == len({q["id"] for q in QUESTIONS}) == 50
-    assert not texts & TRIED_BEFORE
+    practice = build.build_practice(build.read_figures())
+    assert len(practice) == 5
+    assert not texts & {q["question"] for q in practice}
 
 
 def test_calculations_with_simple_numbers():

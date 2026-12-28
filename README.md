@@ -56,8 +56,30 @@ Every question ends in one of three ways:
 - **Every paid result is saved** in `results/answers/` with the model, date, exact instructions, tool descriptions, settings, steps, tokens, cost and time.
 - The agent calls the Claude API directly, because Windows can block a compiled file that Anthropic's Python library needs.
 
+## The benchmark
+
+The same model answers the same 50 questions in two setups:
+
+| Setup | What the model gets |
+|---|---|
+| `tools` | The four lookup tools, and no report text |
+| `text` | The same 20 pages for every question: the main financial statements of all six reports, and no tools |
+
+```
+uv run python -m benchmark.build                                # write the questions
+uv run python -m benchmark.text                                 # write the 20 pages to data/report_text.txt
+uv run python -m benchmark.run tools --practice --max-dollars 0.02   # paid: five practice questions
+uv run python -m benchmark.run text --max-dollars 0.20               # paid: all 50 questions
+```
+
+- **Expected answers** come from figures read by hand from the published reports, never from the database.
+- **Grading** is done by plain code. The company, metric, year, unit and value must all be right. Amounts may differ by 0.5%, and percentages by 0.1 percentage points.
+- **Trap questions** have no answer, and only `not_found` is correct. The report text has been searched for answers, but the traps have not been checked by hand yet: see `benchmark/trap_checks.csv`.
+- **Connection failures** are asked again, at most twice. Every attempt is saved, and the number of questions asked again is reported.
+
 ## Limitations
 
+- **The right pages are chosen in advance.** The text setup tests reading the main statements, not finding them in a report of about 200 pages.
 - **The comparison is not even.** The tools setup gets clean, pre-selected numbers, while the text setup has to find them in the report. The benchmark therefore compares looking up prepared data with reading. It does not show that tools are better in general.
 
 This project reads reported figures. It does not give investment advice.
