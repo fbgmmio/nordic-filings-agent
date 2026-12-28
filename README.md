@@ -2,7 +2,7 @@
 
 An AI agent that answers questions about Finnish listed companies' annual reports and names its source, plus a benchmark that measures how often it is right. It compares two setups: a model reading report text, and a model using tools to look up prepared figures.
 
-**Status:** early work in progress. The data pipeline works for KONE, Kesko and Neste, for 2024 and 2025. All 42 figures (seven per company and year, each from that year's own report) were checked by hand against the published reports, and all match. The hand-checked values are in `benchmark/hand_checked.csv`, separate from the database. An MCP server offers the figures to AI models through four read-only tools. The agent and the benchmark are not built, and there are no results yet.
+**Status:** early work in progress. The data pipeline works for KONE, Kesko and Neste, for 2024 and 2025. All 42 figures (seven per company and year, each from that year's own report) were checked by hand against the published reports, and all match. The hand-checked values are in `benchmark/hand_checked.csv`, separate from the database. An MCP server offers the figures to AI models through four read-only tools. An agent answers questions with those tools. It has been tested with a fake model only, not yet with a real one. The benchmark is not built, and there are no results yet.
 
 Report data comes from [filings.xbrl.org](https://filings.xbrl.org), a public index of European companies' digital annual reports.
 
@@ -31,6 +31,30 @@ MCP is a standard way to give AI models tools. After filling the database, start
 - A missing figure returns "not found" with a reason, never an estimate.
 - `get_figure` uses the year's own report. `compare_years` takes both years from the newest report that contains them, so the two can differ when a figure was restated. Both point this out.
 - `compare_years` returns "not found" if no single report contains both years, such as 2023 and 2025.
+
+## Use the agent
+
+The agent sends a question and the list of tools to a model, runs the tools the model asks for, sends back the results, and repeats until there is an answer.
+
+```
+uv run python -m agent.main --demo                                  # free: a fake model, real tools
+uv run python -m agent.main "What was KONE's revenue in 2025?"      # uses a paid model
+```
+
+For a paid model, copy `.env.example` to `.env` and add your own Claude API key. Git ignores `.env`.
+
+Every question ends in one of three ways:
+
+| Status | Meaning |
+|---|---|
+| `answered` | There is an answer, and its source is a report the tools returned |
+| `not_found` | The tools do not have what the question needs |
+| `stopped` | A limit was reached or something failed, so there is no answer |
+
+- **Limits:** 6 model calls and $0.02 per question, and $0.10 per run. The highest likely cost of each model call is checked before it is made. The limits are in `src/agent/settings.py`.
+- **`stopped` is never counted as `not_found`.** Otherwise a question that ran out of money would look like a correct answer to a question that has none.
+- **Every paid result is saved** in `results/answers/` with the model, date, exact instructions, tool descriptions, settings, steps, tokens, cost and time.
+- The agent calls the Claude API directly, because Windows can block a compiled file that Anthropic's Python library needs.
 
 ## Limitations
 
