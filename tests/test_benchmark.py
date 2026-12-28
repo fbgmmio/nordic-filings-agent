@@ -85,7 +85,14 @@ def test_answering_a_trap_is_wrong_and_not_found_is_missed_elsewhere():
         ("lookup-08", {"year": [2024], "value": 11_098_400_000}, ["year", "value"]),
         ("lookup-07", {"metric": "operating_profit"}, ["metric"]),
         ("lookup-01", {"unit": "percent"}, ["unit"]),
-        ("lookup-01", {"value": 1249}, ["value"]),
+        ("lookup-01", {"value": 1249}, ["scale"]),
+        ("lookup-01", {"value": 1_249_000}, ["scale"]),
+        ("lookup-01", {"value": 1_249_000_000, "unit": "EUR million"}, ["scale"]),
+        ("lookup-01", {"value": 1300}, ["value"]),
+        ("lookup-01", {"value": -1249}, ["value"]),
+        ("lookup-01", {"value": 1249, "company": ["Kesko"]}, ["company", "scale"]),
+        ("lookup-05", {"value": 0.00189}, ["value"]),
+        ("calculation-08", {"value": 0.050606}, ["value"]),
         ("lookup-20", {"value": 0.12}, ["value"]),
         ("calculation-02", {"value": 7.85}, ["value"]),
         ("calculation-05", {"value": 103_000_000}, ["value"]),
@@ -129,11 +136,17 @@ def test_summary_counts_by_type_and_language():
         {"question": QUESTIONS["lookup-01"], "score": grade("lookup-01")},
         {"question": QUESTIONS["lookup-02"], "score": grade("lookup-02", status="not_found")},
         {"question": QUESTIONS["trap-01"], "score": score(QUESTIONS["trap-01"], stopped("x"))},
+        {"question": QUESTIONS["lookup-03"], "score": grade("lookup-03", value=2826.8)},
     ]
     summary = summarise(graded)
     assert summary["all"] == {
-        "questions": 3, "correct": 1, "wrong": 0, "missed": 1, "stopped": 1
-    }  # fmt: skip
+        "questions": 4,
+        "correct": 1,
+        "wrong": 1,
+        "missed": 1,
+        "stopped": 1,
+        "wrong_scale_only": 1,
+    }
     assert summary["type"]["lookup"]["correct"] == 1
     assert summary["language"]["fi"]["missed"] == 1
 

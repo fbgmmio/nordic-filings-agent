@@ -74,6 +74,7 @@ uv run python -m benchmark.run text --max-dollars 0.20               # paid: all
 
 - **Expected answers** come from figures read by hand from the published reports, never from the database.
 - **Grading** is done by plain code. The company, metric, year, unit and value must all be right. Amounts may differ by 0.5%, and percentages by 0.1 percentage points.
+- **Scale mistakes**, such as millions given as euros, are wrong. They are also counted separately, so the score without them can be shown. This was decided after the practice run and before the full run.
 - **Trap questions** have no answer, and only `not_found` is correct. The report text has been searched for answers, but the traps have not been checked by hand yet: see `benchmark/trap_checks.csv`.
 - **Connection failures** are asked again, at most twice. Every attempt is saved, and the number of questions asked again is reported.
 

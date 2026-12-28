@@ -100,8 +100,14 @@ def print_summary(summary: dict) -> None:
             f"{name:<14}{row['questions']:>7}{row['correct']:>9}{row['wrong']:>7}"
             f"{row['missed']:>8}{row['stopped']:>9}"
         )
+    everything = rows["all"]
+    scale_only = everything["wrong_scale_only"]
     print(
-        f"\n${summary['dollars']:.4f} in total, {summary['seconds_per_question']} s per question, "
+        f"\nWrong only in scale, such as millions given as euros: {scale_only}. "
+        f"Without those mistakes: {everything['correct'] + scale_only} correct."
+    )
+    print(
+        f"${summary['dollars']:.4f} in total, {summary['seconds_per_question']} s per question, "
         f"{summary['asked_again']} asked again"
     )
 

@@ -13,6 +13,10 @@ RELATIVE_TOLERANCE = 0.005  # amounts: 0.5% of the expected value
 PERCENT_TOLERANCE = 0.1  # percentages: 0.1 percentage points
 ROUNDING = 1e-9  # so that a difference exactly at the limit is accepted
 
+# The right figure in thousands or millions, given as if it were the full amount,
+# or the other way round. Still wrong, but labelled "scale" and counted separately.
+SCALE_MISTAKES = (1_000, 1_000_000, 1 / 1_000, 1 / 1_000_000)
+
 # How a unit can be written, and what to multiply the value by.
 UNITS = {
     "eur": ("EUR", 1),
@@ -70,8 +74,11 @@ def find_problems(expected: dict, answer: dict) -> list[str]:
         unit = "EUR per share"  # "1.89 EUR" is a normal way to write it
     if unit != expected["unit"]:
         problems.append("unit")
-    if answer["value"] is None or not _close(answer["value"] * scale, expected):
-        problems.append("value")
+    value = None if answer["value"] is None else answer["value"] * scale
+    if value is None or not _close(value, expected):
+        is_amount = expected["unit"] == "EUR" and value is not None
+        off_by_scale = is_amount and any(_close(value * s, expected) for s in SCALE_MISTAKES)
+        problems.append("scale" if off_by_scale else "value")
     return problems
 
 
@@ -105,6 +112,8 @@ def summarise(graded: list[dict]) -> dict:
         return {
             "questions": len(items),
             **{name: outcomes.count(name) for name in ("correct", "wrong", "missed", "stopped")},
+            # Part of "wrong": everything was right except the scale.
+            "wrong_scale_only": sum(item["score"]["problems"] == ["scale"] for item in items),
         }
 
     def group(field: str) -> dict:
