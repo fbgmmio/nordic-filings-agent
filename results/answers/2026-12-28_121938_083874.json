@@ -1,0 +1,283 @@
+{
+  "question": "By what percentage did Kesko's operating profit grow from 2024 to 2025?",
+  "status": "answered",
+  "answer": {
+    "status": "answered",
+    "company": [
+      "Kesko"
+    ],
+    "metric": "operating_profit_change_percent",
+    "year": [
+      2024,
+      2025
+    ],
+    "value": 8.9,
+    "unit": "percent",
+    "source": [
+      {
+        "report": "Kesko 2025 annual report",
+        "url": "https://filings.xbrl.org/743700OX6HSVMCAHPB95/2025-12-31/ESEF/FI/1/743700OX6HSVMCAHPB95-2025-12-31-0-en/reports/743700OX6HSVMCAHPB95-2025-12-31-0-en.xhtml"
+      }
+    ],
+    "explanation": "Kesko's operating profit rose from 579.5 million EUR in 2024 to 631.3 million EUR in 2025, an increase of 51.8 million EUR or 8.9 percent."
+  },
+  "stopped": null,
+  "date": "2026-12-28T10:19:32+00:00",
+  "model": "claude-haiku-5-5",
+  "fake_model": false,
+  "instructions": "You answer questions about figures in the annual reports of Finnish listed companies.\nQuestions can be in Finnish or English.\n\nRules:\n- Take every figure from the tools. Never use a figure from memory and never estimate one.\n- If a tool returns not_found for something the question needs, answer not_found. Do not\n  replace it with a similar metric, another year or another company, and do not work\n  around the reason with other calls.\n- If the question needs a calculation that no tool does, look up each figure and calculate.\n- Do not give investment advice.\n\nHow to fill in the answer:\n- status: \"answered\", or \"not_found\" if the tools do not have what the question needs.\n- company: the companies the answer is about, named as the tools name them. If the\n  question asks which company, give only that company.\n- metric: the tool's name for the metric, for example revenue. For a change between years\n  add _change or _change_percent, for example revenue_change_percent. For one metric\n  divided by another use _to_, for example operating_profit_to_revenue. If the tools do\n  not have the metric, use the name in the question.\n- year: every fiscal year the answer is about.\n- value: the number only. Give money as the full amount, so 12.5 million is 12500000.\n  Give a percentage as 8.5, not 0.085. Use null for not_found.\n- unit: \"EUR\", \"EUR per share\", \"percent\" or \"percentage points\". Use null for not_found.\n- source: every report the answer uses, with the name and url exactly as the tools gave\n  them. Leave it empty for not_found.\n- explanation: one short sentence in the language of the question. For not_found, give\n  the reason.\n",
+  "tools": [
+    {
+      "name": "list_companies",
+      "description": "List the companies, years and metrics that are available.\n\nUse this when you are unsure whether a company, year or metric is covered.\n",
+      "input_schema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "find_report",
+      "description": "Find a company's annual report for one year, with a link to it.\n\nUse this when the question is about the report itself. It returns no figures.\n",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "description": "Company name, for example KONE",
+            "type": "string"
+          },
+          "fiscal_year": {
+            "description": "Fiscal year, for example 2025",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "company",
+          "fiscal_year"
+        ]
+      }
+    },
+    {
+      "name": "get_figure",
+      "description": "Get one reported figure for one company and one year, with its source.\n\nThe figure comes from that year's own report when it is available. If a\nlater report restated it, the other value is listed under \"restated_in\".\nFor the change between two years, use compare_years instead.\n",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "description": "Company name, for example KONE",
+            "type": "string"
+          },
+          "metric": {
+            "description": "One of: revenue (Revenue (Kesko calls it net sales)); operating_profit (Operating profit as officially reported, not comparable or adjusted); profit (Profit for the period, including the share of non-controlling interests); total_assets (Total assets at year-end); total_equity (Total equity at year-end, including non-controlling interests); operating_cash_flow (Net cash flow from operating activities); basic_eps (Basic earnings per share). If the question asks for something else, such as EBITDA or comparable operating profit, pass that name. Do not substitute a similar metric.",
+            "type": "string"
+          },
+          "fiscal_year": {
+            "description": "Fiscal year, for example 2025",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "company",
+          "metric",
+          "fiscal_year"
+        ]
+      }
+    },
+    {
+      "name": "compare_years",
+      "description": "Compare one figure between two years for one company.\n\nReturns both values and the change from the earlier to the later year,\nalready calculated. Both come from the newest report that contains both\nyears, so they are on the same basis and may differ from get_figure if a\nfigure was restated. Restated figures are pointed out.\n",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "company": {
+            "description": "Company name, for example KONE",
+            "type": "string"
+          },
+          "metric": {
+            "description": "One of: revenue (Revenue (Kesko calls it net sales)); operating_profit (Operating profit as officially reported, not comparable or adjusted); profit (Profit for the period, including the share of non-controlling interests); total_assets (Total assets at year-end); total_equity (Total equity at year-end, including non-controlling interests); operating_cash_flow (Net cash flow from operating activities); basic_eps (Basic earnings per share). If the question asks for something else, such as EBITDA or comparable operating profit, pass that name. Do not substitute a similar metric.",
+            "type": "string"
+          },
+          "year_a": {
+            "description": "Fiscal year, for example 2025",
+            "type": "integer"
+          },
+          "year_b": {
+            "description": "Fiscal year, for example 2025",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "company",
+          "metric",
+          "year_a",
+          "year_b"
+        ]
+      }
+    }
+  ],
+  "answer_format": {
+    "$defs": {
+      "Source": {
+        "additionalProperties": false,
+        "properties": {
+          "report": {
+            "title": "Report",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report",
+          "url"
+        ],
+        "title": "Source",
+        "type": "object"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "status": {
+        "enum": [
+          "answered",
+          "not_found"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "company": {
+        "items": {
+          "type": "string"
+        },
+        "title": "Company",
+        "type": "array"
+      },
+      "metric": {
+        "title": "Metric",
+        "type": "string"
+      },
+      "year": {
+        "items": {
+          "type": "integer"
+        },
+        "title": "Year",
+        "type": "array"
+      },
+      "value": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Value"
+      },
+      "unit": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Unit"
+      },
+      "source": {
+        "items": {
+          "$ref": "#/$defs/Source"
+        },
+        "title": "Source",
+        "type": "array"
+      },
+      "explanation": {
+        "title": "Explanation",
+        "type": "string"
+      }
+    },
+    "required": [
+      "status",
+      "company",
+      "metric",
+      "year",
+      "value",
+      "unit",
+      "source",
+      "explanation"
+    ],
+    "title": "Answer",
+    "type": "object"
+  },
+  "settings": {
+    "model": "claude-haiku-5-5",
+    "effort": "medium",
+    "max_output_tokens": 4000,
+    "max_model_calls": 6,
+    "max_dollars_per_question": "0.02",
+    "max_dollars_per_run": "0.10",
+    "api_version": "2026-10-21"
+  },
+  "price": {
+    "input": "0.10",
+    "output": "0.50",
+    "long_prompt_over": 100000,
+    "long_input": "0.50",
+    "long_output": "2.50",
+    "checked_on": "2026-12-28"
+  },
+  "steps": [
+    {
+      "type": "model_call",
+      "model": "claude-haiku-5-5",
+      "message_id": "msg_011CiTxJuSR7KBB6QJnUNmJD",
+      "stop_reason": "tool_use",
+      "text": "",
+      "asked_for": [
+        "compare_years"
+      ],
+      "input_tokens": 2696,
+      "output_tokens": 125,
+      "dollars": "0.0003321",
+      "seconds": 3.27
+    },
+    {
+      "type": "tool_call",
+      "tool": "compare_years",
+      "arguments": {
+        "company": "Kesko",
+        "metric": "operating_profit",
+        "year_a": 2024,
+        "year_b": 2025
+      },
+      "result": "{\"status\":\"found\",\"company\":\"Kesko\",\"metric\":\"operating_profit\",\"earlier\":{\"fiscal_year\":2024,\"value\":579500000,\"unit\":\"EUR\",\"value_text\":\"579.5 million EUR\"},\"later\":{\"fiscal_year\":2025,\"value\":631300000,\"unit\":\"EUR\",\"value_text\":\"631.3 million EUR\"},\"change\":{\"value\":51800000,\"unit\":\"EUR\",\"value_text\":\"51.8 million EUR\"},\"source\":{\"report\":\"Kesko 2025 annual report\",\"url\":\"https://filings.xbrl.org/743700OX6HSVMCAHPB95/2025-12-31/ESEF/FI/1/743700OX6HSVMCAHPB95-2025-12-31-0-en/reports/743700OX6HSVMCAHPB95-2025-12-31-0-en.xhtml\",\"original_tag\":\"ifrs-full:ProfitLossFromOperatingActivities\"},\"change_percent\":8.94}",
+      "failed": false,
+      "seconds": 0.01
+    },
+    {
+      "type": "model_call",
+      "model": "claude-haiku-5-5",
+      "message_id": "msg_011CiTxK7wzgAJfCKYpr9uPS",
+      "stop_reason": "end_turn",
+      "text": "{\"status\":\"answered\",\"company\":[\"Kesko\"],\"metric\":\"operating_profit_change_percent\",\"year\":[2024,2025],\"value\":8.9,\"unit\":\"percent\",\"source\":[{\"report\":\"Kesko 2025 annual report\",\"url\":\"https://filings.xbrl.org/743700OX6HSVMCAHPB95/2025-12-31/ESEF/FI/1/743700OX6HSVMCAHPB95-2025-12-31-0-en/reports/743700OX6HSVMCAHPB95-2025-12-31-0-en.xhtml\"}],\"explanation\":\"Kesko's operating profit rose from 579.5 million EUR in 2024 to 631.3 million EUR in 2025, an increase of 51.8 million EUR or 8.9 percent.\"}",
+      "asked_for": [],
+      "input_tokens": 3149,
+      "output_tokens": 261,
+      "dollars": "0.0004454",
+      "seconds": 1.76
+    }
+  ],
+  "totals": {
+    "model_calls": 2,
+    "tool_calls": 1,
+    "input_tokens": 5845,
+    "output_tokens": 386,
+    "dollars": "0.0007775",
+    "seconds": 5.05
+  }
+}

@@ -77,7 +77,8 @@ How to fill in the answer:
   not have the metric, use the name in the question.
 - year: every fiscal year the answer is about.
 - value: the number only. Give money as the full amount, so 12.5 million is 12500000.
-  Give a percentage as 8.5, not 0.085. Use null for not_found.
+  Give a percentage as 8.5, not 0.085. Do not round a value from a tool. Give calculated
+  percentages with two decimals. Use null for not_found.
 - unit: "EUR", "EUR per share", "percent" or "percentage points". Use null for not_found.
 - source: every report the answer uses, with the name and url exactly as the tools gave
   them. Leave it empty for not_found.
