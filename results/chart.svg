@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 246" width="620" height="246" role="img" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+<title>Correct answers out of 50. With tools: 50 before, 48 after; Report text, no tools: 41 before, 50 after.</title>
+<rect width="620" height="246" fill="#ffffff"/>
+<text x="20" y="30" font-size="16" fill="#191919" font-weight="600">Correct answers out of 50</text>
+<rect x="20" y="46" width="12" height="12" rx="2" fill="#84b9f3"/>
+<text x="38" y="57" font-size="13" fill="#666666">Before the instructions changed</text>
+<rect x="240" y="46" width="12" height="12" rx="2" fill="#1b64be"/>
+<text x="258" y="57" font-size="13" fill="#666666">After the instructions changed</text>
+<path d="M170.5 82V210" stroke="#c2c2c2"/>
+<text x="170" y="228" font-size="12" fill="#666666" text-anchor="middle">0</text>
+<path d="M250.5 82V210" stroke="#e7e7e7"/>
+<text x="250" y="228" font-size="12" fill="#666666" text-anchor="middle">10</text>
+<path d="M330.5 82V210" stroke="#e7e7e7"/>
+<text x="330" y="228" font-size="12" fill="#666666" text-anchor="middle">20</text>
+<path d="M410.5 82V210" stroke="#e7e7e7"/>
+<text x="410" y="228" font-size="12" fill="#666666" text-anchor="middle">30</text>
+<path d="M490.5 82V210" stroke="#e7e7e7"/>
+<text x="490" y="228" font-size="12" fill="#666666" text-anchor="middle">40</text>
+<path d="M570.5 82V210" stroke="#e7e7e7"/>
+<text x="570" y="228" font-size="12" fill="#666666" text-anchor="middle">50</text>
+<text x="158" y="117" font-size="13" fill="#666666" text-anchor="end">With tools</text>
+<path d="M170 92H566q4 0 4 4v12q0 4 -4 4H170z" fill="#84b9f3"/>
+<text x="578" y="107" font-size="13" fill="#191919" font-weight="600">50</text>
+<path d="M170 114H550q4 0 4 4v12q0 4 -4 4H170z" fill="#1b64be"/>
+<text x="562" y="129" font-size="13" fill="#191919" font-weight="600">48</text>
+<text x="158" y="183" font-size="13" fill="#666666" text-anchor="end">Report text, no tools</text>
+<path d="M170 158H494q4 0 4 4v12q0 4 -4 4H170z" fill="#84b9f3"/>
+<text x="506" y="173" font-size="13" fill="#191919" font-weight="600">41</text>
+<path d="M170 180H566q4 0 4 4v12q0 4 -4 4H170z" fill="#1b64be"/>
+<text x="578" y="195" font-size="13" fill="#191919" font-weight="600">50</text>
+</svg>

@@ -1,0 +1,47 @@
+{
+  "setup": "text",
+  "model": "claude-haiku-5-5",
+  "fake_model": false,
+  "scores": {
+    "all": {
+      "questions": 17,
+      "correct": 17,
+      "wrong": 0,
+      "missed": 0,
+      "stopped": 0,
+      "wrong_scale_only": 0
+    },
+    "type": {
+      "lookup": {
+        "questions": 17,
+        "correct": 17,
+        "wrong": 0,
+        "missed": 0,
+        "stopped": 0,
+        "wrong_scale_only": 0
+      }
+    },
+    "language": {
+      "fi": {
+        "questions": 9,
+        "correct": 9,
+        "wrong": 0,
+        "missed": 0,
+        "stopped": 0,
+        "wrong_scale_only": 0
+      },
+      "en": {
+        "questions": 8,
+        "correct": 8,
+        "wrong": 0,
+        "missed": 0,
+        "stopped": 0,
+        "wrong_scale_only": 0
+      }
+    }
+  },
+  "asked_again": 0,
+  "dollars": "0.0399073",
+  "dollars_per_question": "0.002347488235294117647058823529",
+  "seconds_per_question": 1.32
+}
