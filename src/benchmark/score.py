@@ -26,6 +26,8 @@ UNITS = {
     "eur million": ("EUR", 1_000_000),
     "million eur": ("EUR", 1_000_000),
     "meur": ("EUR", 1_000_000),
+    "€ million": ("EUR", 1_000_000),
+    "million euros": ("EUR", 1_000_000),
     "eur per share": ("EUR per share", 1),
     "eur/share": ("EUR per share", 1),
     "percent": ("percent", 1),

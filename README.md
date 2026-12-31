@@ -106,7 +106,9 @@ One run of each setup on 2026-12-31, with Claude Haiku 5.5 at medium effort:
 
 **Main finding:** both setups found the right figure every time, but without tools the model sometimes gave it in the wrong scale.
 
-**A real example:** asked for Kesko's operating profit in 2024, the `text` setup answered 579.5 EUR. Its own explanation said 579.5 million euro. The instructions ask for the full amount, 579500000. All nine mistakes are of this kind. A program that used the value would be wrong by a factor of a million.
+**A real example:** asked for Kesko's operating profit in 2024, the `text` setup answered 579.5 EUR. Its own explanation said 579.5 million euro. The instructions asked for the full amount, 579500000. All nine mistakes are of this kind. A program that used the value would be wrong by a factor of a million.
+
+**A fix, not yet measured:** after these runs, the instructions for both setups were changed. The model may now give 579.5 with the unit "EUR million", as the report prints it, and code does the conversion. The results above are from before this change.
 
 **The language of the question matters.** In the full run, all 9 English lookups of an amount in euros failed this way, and all 8 Finnish ones were right. The two groups asked about different figures, so the same 17 figures were then asked in the other language (`benchmark/swapped.jsonl`). Both runs together, `text` setup:
 

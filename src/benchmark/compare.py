@@ -68,6 +68,7 @@ def load(folder: Path, questions: list[dict]) -> dict:
         "setup": lines[0]["setup"],
         "fake_model": any(line["fake_model"] for line in lines),
         "settings": conditions[0],
+        "answer_rules": _answer_rules(lines[0]),
         "graded": graded,
     }
 
@@ -78,6 +79,8 @@ def compare(tools: dict, text: dict) -> str:
         raise CannotCompare("One run of each setup is needed.")
     if tools["settings"] != text["settings"]:
         raise CannotCompare("The two runs used different models or settings.")
+    if tools["answer_rules"] != text["answer_rules"]:
+        raise CannotCompare("The rules for filling in the answer changed between the two runs.")
 
     runs = (tools, text)
     settings = tools["settings"]
@@ -115,6 +118,12 @@ def compare(tools: dict, text: dict) -> str:
             f"rules changed: {', '.join(regraded)}."
         )
     return "\n\n".join(parts)
+
+
+def _answer_rules(line: dict) -> str:
+    """The part of the instructions that must be the same in both setups."""
+    rules = line["instructions"].partition("How to fill in the answer:")[2]
+    return rules.replace("the tools", "the source").replace("the pages", "the source")
 
 
 def _totals(runs: tuple) -> str:

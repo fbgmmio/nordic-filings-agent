@@ -122,6 +122,16 @@ def test_other_ways_to_write_a_right_answer(id_, changes):
     assert grade(id_, **changes)["outcome"] == "correct"
 
 
+@pytest.mark.parametrize("unit", ["EUR million", "MEUR", "€ million", "million euros"])
+def test_every_amount_can_be_given_in_millions(unit):
+    amounts = [id_ for id_, q in QUESTIONS.items() if q["expected"].get("unit") == "EUR"]
+    assert len(amounts) == 24  # 17 lookups and 7 calculations
+    for id_ in amounts:
+        value = QUESTIONS[id_]["expected"]["value"] / 1_000_000
+        assert grade(id_, value=value, unit=unit)["outcome"] == "correct"
+        assert grade(id_, value=value)["problems"] == ["scale"]
+
+
 def test_tolerances_at_the_limit():
     exact = 11_245_200_000
     assert grade("lookup-08", value=exact * 1.005)["outcome"] == "correct"

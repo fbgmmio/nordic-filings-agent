@@ -191,6 +191,8 @@ def test_runs_that_cannot_be_compared_are_refused(rehearsal, tmp_path):
     other = report | {"settings": report["settings"] | {"effort": "high"}}
     with pytest.raises(compare.CannotCompare, match="different models or settings"):
         compare.compare(tools, other)
+    with pytest.raises(compare.CannotCompare, match="rules for filling in"):
+        compare.compare(tools, report | {"answer_rules": "Older rules"})
     with pytest.raises(compare.CannotCompare, match="One run of each"):
         compare.compare(tools, tools)
     with pytest.raises(compare.CannotCompare, match="no finished"):

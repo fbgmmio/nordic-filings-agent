@@ -99,11 +99,12 @@ How to fill in the answer:
   divided by another use _to_, for example operating_profit_to_revenue. If the
   metric has no given name, use the name in the question.
 - year: every fiscal year the answer is about.
-- value: the number only. Give money as the full amount, so 12.5 million is 12500000.
+- value: the number only. Give money in the scale {the_source} use, and never convert it
+  yourself: 12.5 with the unit "EUR million", or 12500000 with the unit "EUR".
   Give a percentage as 8.5, not 0.085. Do not round a value you were given. Give
   calculated percentages with two decimals. Give a decrease as a negative number. Use null for
   not_found.
-- unit: "EUR", "EUR per share", "percent" or "percentage points". Use null for not_found.
+- unit: "EUR", "EUR million", "EUR per share", "percent" or "percentage points". Use null for not_found.
 - source: every report the answer uses, with its name and url exactly as given. Leave it
   empty for not_found.
 - explanation: one short sentence in the language of the question. For not_found, give
