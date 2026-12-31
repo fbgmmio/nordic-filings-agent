@@ -108,9 +108,16 @@ One run of each setup on 2026-12-31, with Claude Haiku 5.5 at medium effort:
 
 **A real example:** asked for Kesko's operating profit in 2024, the `text` setup answered 579.5 EUR. Its own explanation said 579.5 million euro. The instructions ask for the full amount, 579500000. All nine mistakes are of this kind. A program that used the value would be wrong by a factor of a million.
 
-**An open question:** all 9 English lookups of an amount in euros failed this way, and all 8 Finnish ones were right. The two groups ask about different figures, so this does not show that the language is the cause. `benchmark/swapped.jsonl` has the same 17 figures asked in the other language, to test this. It has not been run yet.
+**The language of the question matters.** In the full run, all 9 English lookups of an amount in euros failed this way, and all 8 Finnish ones were right. The two groups asked about different figures, so the same 17 figures were then asked in the other language (`benchmark/swapped.jsonl`). Both runs together, `text` setup:
 
-The runs are saved in `results/benchmark/2026-12-31_124045_full_tools` and `results/benchmark/2026-12-31_124045_full_text`, with every answer. `benchmark.compare` prints the table again, and lists each question the setups disagreed on.
+| The same 17 figures | Correct | Wrong only in scale |
+|---|---|---|
+| Asked in English | 0 of 17 | 17 |
+| Asked in Finnish | 14 of 17 | 3 |
+
+Each question was asked once in each language, to one model. This shows that the language matters here, but not why. The answers are in `results/benchmark/2026-12-31_125148_swapped_text`.
+
+The full runs are saved in `results/benchmark/2026-12-31_124045_full_tools` and `results/benchmark/2026-12-31_124045_full_text`, with every answer. `benchmark.compare` prints the table again, and lists each question the setups disagreed on.
 
 ## Limitations
 
