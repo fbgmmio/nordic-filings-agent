@@ -2,7 +2,7 @@
 
 An AI agent that answers questions about Finnish listed companies' annual reports and names its source, plus a benchmark that measures how often it is right. It compares two setups: a model reading report text, and a model using tools to look up prepared figures.
 
-**Status:** early work in progress. The data pipeline works for KONE, Kesko and Neste, for 2024 and 2025. All 42 figures (seven per company and year, each from that year's own report) were checked by hand against the published reports, and all match. The hand-checked values are in `benchmark/hand_checked.csv`, separate from the database. An MCP server offers the figures to AI models through four read-only tools. An agent answers questions with those tools. It has been tried on a few questions with Claude Haiku 5.5. That is too few to measure accuracy: 50 draft benchmark questions are in `benchmark/questions.jsonl`, but no real model has been asked them, and there are no benchmark results yet.
+**Status:** the pipeline, tools, agent and benchmark work, and the first full benchmark run is done: see [Results](#results). The data pipeline works for KONE, Kesko and Neste, for 2024 and 2025. All 42 figures (seven per company and year, each from that year's own report) were checked by hand against the published reports, and all match. The hand-checked values are in `benchmark/hand_checked.csv`, separate from the database. An MCP server offers the figures to AI models through four read-only tools. An agent answers questions with those tools. The 50 benchmark questions are in `benchmark/questions.jsonl`.
 
 Report data comes from [filings.xbrl.org](https://filings.xbrl.org), a public index of European companies' digital annual reports.
 
@@ -85,18 +85,35 @@ uv run pytest tests/test_rehearsal.py                           # free: all 50 q
 
 ## Results
 
-**There are no results yet.** The full benchmark has not been run with a real model.
+One run of each setup on 2026-12-31, with Claude Haiku 5.5 at medium effort:
 
-This section was written before the run, so that the results cannot decide what gets shown. `benchmark.compare` will fill it with:
+| | `tools` | `text` |
+|---|---|---|
+| **Correct** | **50 of 50 (100%)** | **41 of 50 (82%)** |
+| Correct: lookups | 20 of 20 | 11 of 20 |
+| Correct: calculations | 15 of 15 | 15 of 15 |
+| Correct: traps | 15 of 15 | 15 of 15 |
+| Correct: English | 25 of 25 | 16 of 25 |
+| Correct: Finnish | 25 of 25 | 25 of 25 |
+| Wrong answer given | 0 | 9 |
+| Of those, wrong only in scale | 0 | 9 |
+| Correct if scale mistakes are ignored | 50 of 50 | 50 of 50 |
+| Said not found, but there is an answer | 0 | 0 |
+| Stopped by a limit or a failure | 0 | 0 |
+| Cost per question | $0.0008 | $0.0024 |
+| Average time per question | 3.0 s | 1.9 s |
 
-- **Correct answers** in each setup: in total, by question type, and in English and Finnish
-- **Wrong answers given**, kept apart from "not found" and from questions that were stopped. A confident wrong figure is the worst outcome.
-- **The score with and without scale mistakes**
-- **Every question that at least one setup got wrong**, with the answer it gave
-- **Cost and time** per question
+**Main finding:** both setups found the right figure every time, but without tools the model sometimes gave it in the wrong scale.
+
+**A real example:** asked for Kesko's operating profit in 2024, the `text` setup answered 579.5 EUR. Its own explanation said 579.5 million euro. The instructions ask for the full amount, 579500000. All nine mistakes are of this kind. A program that used the value would be wrong by a factor of a million.
+
+**An open question:** all 9 English lookups of an amount in euros failed this way, and all 8 Finnish ones were right. The two groups ask about different figures, so this does not show that the language is the cause.
+
+The runs are saved in `results/benchmark/2026-12-31_124045_full_tools` and `results/benchmark/2026-12-31_124045_full_text`, with every answer. `benchmark.compare` prints the table again, and lists each question the setups disagreed on.
 
 ## Limitations
 
+- **One run, one model.** The same model can answer differently next time, and other models were not tested.
 - **The question set is small.** With 50 questions, and 15 or 20 of each type, a small difference between the setups can be chance.
 - **The tools setup does not test the source data.** It mainly tests whether the model picks the right tool, company, year and calculation.
 - **The right pages are chosen in advance.** The text setup tests reading the main statements, not finding them in a report of about 200 pages.
