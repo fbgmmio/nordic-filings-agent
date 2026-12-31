@@ -13,6 +13,7 @@ from pathlib import Path
 HAND_CHECKED = Path("benchmark/hand_checked.csv")
 QUESTIONS = Path("benchmark/questions.jsonl")
 PRACTICE = Path("benchmark/practice.jsonl")
+SWAPPED = Path("benchmark/swapped.jsonl")
 
 # (language, company, metric, year, question)
 LOOKUPS = [
@@ -90,6 +91,31 @@ PRACTICE_CALCULATIONS = [
 PRACTICE_TRAPS = [
     ("en", "year", "Kesko", "revenue", "2019", "What was Kesko's revenue in 2019?"),
 ]
+
+
+# Every lookup of an amount in euros, asked in the other language. In the first
+# full run without tools, all 9 English ones had the wrong scale and all 8 Finnish
+# ones were right. Asking the same figures the other way round shows whether the
+# language matters. These are not part of the 50 questions.
+SWAPPED_QUESTIONS = {
+    "lookup-01": "Mikä oli KONEen liikevoitto vuonna 2024?",
+    "lookup-02": "What was KONE's net cash flow from operating activities in 2024?",
+    "lookup-03": "Kuinka suuri oli KONEen oma pääoma yhteensä vuoden 2025 lopussa?",
+    "lookup-04": "What was Kesko's total equity at the end of 2025?",
+    "lookup-06": "Mikä oli KONEen taseen loppusumma vuoden 2024 lopussa?",
+    "lookup-07": "What was KONE's profit for the period in 2025?",
+    "lookup-08": "Mikä oli KONEen liikevaihto vuonna 2025?",
+    "lookup-09": "What was Kesko's revenue in 2025?",
+    "lookup-10": "Mikä oli Keskon liikevoitto vuonna 2024?",
+    "lookup-11": "What was Kesko's profit for the period in 2024?",
+    "lookup-12": "Mikä oli Keskon taseen loppusumma vuoden 2025 lopussa?",
+    "lookup-13": "Kuinka suuri oli Keskon liiketoiminnan rahavirta vuonna 2025?",
+    "lookup-15": "Mikä oli Nesteen liikevaihto vuonna 2024?",
+    "lookup-16": "What was Neste's operating profit in 2024?",
+    "lookup-17": "Mikä oli Nesteen tilikauden voitto vuonna 2025?",
+    "lookup-18": "What were Neste's total assets at the end of 2024?",
+    "lookup-19": "What was Neste's net cash flow from operating activities in 2025?",
+}
 
 
 def read_figures(path: Path = HAND_CHECKED) -> dict[tuple[str, str, int], Decimal]:
@@ -182,9 +208,27 @@ def build_practice(figures: dict) -> list[dict]:
     return build(figures, PRACTICE_LOOKUPS, PRACTICE_CALCULATIONS, PRACTICE_TRAPS)
 
 
+def build_swapped(figures: dict) -> list[dict]:
+    """The same figures and expected answers, with only the language changed."""
+    return [
+        question
+        | {
+            "id": f"swapped-{question['id']}",
+            "language": {"en": "fi", "fi": "en"}[question["language"]],
+            "question": SWAPPED_QUESTIONS[question["id"]],
+        }
+        for question in build(figures)
+        if question["id"] in SWAPPED_QUESTIONS
+    ]
+
+
 def main() -> None:
     figures = read_figures()
-    for path, questions in ((QUESTIONS, build(figures)), (PRACTICE, build_practice(figures))):
+    for path, questions in (
+        (QUESTIONS, build(figures)),
+        (PRACTICE, build_practice(figures)),
+        (SWAPPED, build_swapped(figures)),
+    ):
         lines = [json.dumps(question, ensure_ascii=False) for question in questions]
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         print(f"{len(questions)} questions written to {path.as_posix()}")

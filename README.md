@@ -70,6 +70,7 @@ uv run python -m benchmark.build                                # write the ques
 uv run python -m benchmark.text                                 # write the 20 pages to data/report_text.txt
 uv run python -m benchmark.run tools --practice --max-dollars 0.02   # paid: five practice questions
 uv run python -m benchmark.run text --max-dollars 0.20               # paid: all 50 questions
+uv run python -m benchmark.run text --swapped --max-dollars 0.06     # paid: 17 lookups in the other language
 uv run python -m benchmark.compare                              # free: the newest full runs side by side
 uv run pytest tests/test_rehearsal.py                           # free: all 50 questions with a fake model
 ```
@@ -107,7 +108,7 @@ One run of each setup on 2026-12-31, with Claude Haiku 5.5 at medium effort:
 
 **A real example:** asked for Kesko's operating profit in 2024, the `text` setup answered 579.5 EUR. Its own explanation said 579.5 million euro. The instructions ask for the full amount, 579500000. All nine mistakes are of this kind. A program that used the value would be wrong by a factor of a million.
 
-**An open question:** all 9 English lookups of an amount in euros failed this way, and all 8 Finnish ones were right. The two groups ask about different figures, so this does not show that the language is the cause.
+**An open question:** all 9 English lookups of an amount in euros failed this way, and all 8 Finnish ones were right. The two groups ask about different figures, so this does not show that the language is the cause. `benchmark/swapped.jsonl` has the same 17 figures asked in the other language, to test this. It has not been run yet.
 
 The runs are saved in `results/benchmark/2026-12-31_124045_full_tools` and `results/benchmark/2026-12-31_124045_full_text`, with every answer. `benchmark.compare` prints the table again, and lists each question the setups disagreed on.
 

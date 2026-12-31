@@ -25,7 +25,7 @@ from agent.main import PROJECT, lookup_server
 from agent.model import ClaudeModel, ModelError, read_key
 from agent.settings import Settings
 from agent.spending import Spending
-from benchmark.build import PRACTICE, QUESTIONS
+from benchmark.build import PRACTICE, QUESTIONS, SWAPPED
 from benchmark.score import score, summarise
 from benchmark.text import build_text, find_statements
 
@@ -143,13 +143,22 @@ def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Run and grade the benchmark questions.")
     parser.add_argument("setup", choices=["tools", "text"])
-    parser.add_argument("--practice", action="store_true", help="the practice questions only")
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--practice", action="store_true", help="the practice questions only")
+    which.add_argument(
+        "--swapped", action="store_true", help="17 lookups asked in the other language"
+    )
     parser.add_argument("--max-dollars", type=Decimal, required=True, help="limit for this run")
     options = parser.parse_args()
 
     settings = replace(Settings(), max_dollars_per_run=options.max_dollars)
-    questions = read_questions(PRACTICE if options.practice else QUESTIONS)
-    kind = "practice" if options.practice else "full"
+    if options.practice:
+        kind, path = "practice", PRACTICE
+    elif options.swapped:
+        kind, path = "swapped", SWAPPED
+    else:
+        kind, path = "full", QUESTIONS
+    questions = read_questions(path)
     folder = RESULTS / f"{datetime.now():%Y-%m-%d_%H%M%S}_{kind}_{options.setup}"
     print(f"{len(questions)} questions, setup: {options.setup}, {settings.model}\n")
     try:
